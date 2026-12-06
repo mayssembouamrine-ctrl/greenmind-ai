@@ -20,6 +20,8 @@ KEY_COLUMNS = [
     "Mean Combined Water (Site & Source, mL)",
 ]
 
+DEDUP_KEY = ["SnapshotDate", "Model", "length", "ContextWindow"]
+
 
 def load_master_dataset(path: Path = DATA_PATH) -> pd.DataFrame:
     """Charge le CSV brut en réparant l'en-tête et les lignes entourées de guillemets."""
@@ -30,7 +32,6 @@ def load_master_dataset(path: Path = DATA_PATH) -> pd.DataFrame:
     header_line = header_line.strip('"').replace('""', '"')
     columns = next(csv.reader([header_line]))
 
-    # Réparation des lignes de données entièrement entourées de guillemets
     fixed = 0
     cleaned = []
     for line in body_lines:
@@ -50,13 +51,26 @@ def load_master_dataset(path: Path = DATA_PATH) -> pd.DataFrame:
     return df
 
 
+def deduplicate(df: pd.DataFrame) -> pd.DataFrame:
+    """Garde la dernière ligne du fichier pour chaque clé en conflit, et journalise."""
+    before = len(df)
+    out = df.drop_duplicates(subset=DEDUP_KEY, keep="last").reset_index(drop=True)
+    print(f"[dedup] lignes retirées : {before - len(out)} (clé : {DEDUP_KEY})")
+    return out
+
+
+def load_clean_dataset(path: Path = DATA_PATH) -> pd.DataFrame:
+    """Fonction à utiliser par tous les autres modules : chargement + dédoublonnage."""
+    return deduplicate(load_master_dataset(path))
+
+
 def check_key_columns(df: pd.DataFrame) -> list[str]:
     """Retourne la liste des colonnes clés introuvables."""
     return [c for c in KEY_COLUMNS if c not in df.columns]
 
 
 if __name__ == "__main__":
-    df = load_master_dataset()
+    df = load_clean_dataset()
 
     print("Dimensions :", df.shape)
     print("Nombre de modèles :", df["Model"].nunique())
@@ -74,6 +88,3 @@ if __name__ == "__main__":
     COLUMNS_DUMP.parent.mkdir(parents=True, exist_ok=True)
     COLUMNS_DUMP.write_text("\n".join(df.columns), encoding="utf-8")
     print(f"\nListe des {len(df.columns)} colonnes écrite dans : {COLUMNS_DUMP}")
-    bad = df[df["SnapshotDate"].isna()]
-    print("\nLignes avec date illisible :", len(bad))
-    print(bad.iloc[:, :9].head(11).to_string())
