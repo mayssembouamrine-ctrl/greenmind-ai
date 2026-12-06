@@ -223,4 +223,6 @@ __marimo__/
 .streamlit/secrets.toml
 # Données volumineuses (non versionnées)
 data/raw/master_environmental_dataset.csv
-data/processed/
+data/processed/*
+!data/processed/models_catalog.csv
+!data/processed/models_by_length.csv
