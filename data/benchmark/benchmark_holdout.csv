@@ -1,0 +1,11 @@
+id,category,prompt
+101,general,"Quel est le plus long fleuve d'Afrique ?"
+102,general,"Suggest a name for my new bakery."
+103,reasoning,"Un fermier a 17 moutons, tous sauf 9 s'enfuient. Combien lui en reste-t-il ?"
+104,reasoning,"Tom is older than Sara. Sara is older than Leo. Is Leo older than Tom?"
+105,summary,"Fais un résumé de ceci : Le musée a rouvert après deux ans de travaux. Les visiteurs peuvent découvrir trois nouvelles salles. L'entrée est gratuite le dimanche."
+106,summary,"Can you shorten this paragraph: The team met on Monday to review the budget. They agreed to cut travel costs. A final report will follow."
+107,code,"Comment inverser une liste en Python sans utiliser reverse ?"
+108,code,"Write a bash command that counts the lines in all .txt files."
+109,technical,"Comment fonctionne le DNS ?"
+110,technical,"How does garbage collection work in Java?"

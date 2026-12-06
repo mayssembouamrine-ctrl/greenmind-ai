@@ -25,8 +25,10 @@ KEYWORDS = {
 }
 
 DEFAULT_CATEGORY = "general"
-SHORT_WORD_MAX = 8   # mots de 8 lettres ou moins : fin de mot exigée
-
+SHORT_WORD_MAX = 8 
+# mots de 8 lettres ou moins : fin de mot exigée
+# En cas d'égalité : la catégorie la plus à gauche l'emporte
+TIE_PRIORITY = ["summary", "code", "reasoning", "technical", "general"]
 
 def _matches(word: str, text: str) -> bool:
     """Vrai si le mot-clé apparaît dans le texte.
@@ -47,7 +49,7 @@ def classify_prompt(prompt: str) -> dict:
     if total == 0:
         return {"category": DEFAULT_CATEGORY, "confidence": 0.0, "matches": {}}
 
-    best = max(scores, key=scores.get)
+    best = max(scores, key=lambda c: (scores[c], -TIE_PRIORITY.index(c)))
     return {
         "category": best,
         "confidence": round(scores[best] / total, 2),
