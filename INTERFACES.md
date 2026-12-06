@@ -72,3 +72,5 @@ Retour : `category`, `length`, `benchmark_used`, `ranking` (liste de dicts : ran
 ## Données
 
 `master_environmental_dataset.csv` (non versionné) va dans `data/raw/`. Générer les tables : `python -m src.catalog`.
+Retour : {"category": str, "confidence": float, "matches": dict}
+Si confidence == 0.0 : aucune règle n'a correspondu, proposer à l'utilisateur de choisir la catégorie.
