@@ -97,12 +97,37 @@ def compare_to_baseline(ranked: pd.DataFrame) -> dict:
         "quality_lost": round(float(base["quality_raw"] - top["quality_raw"]), 3),
         "latency_saved_s": round(float(base["latency_s"] - top["latency_s"]), 1),
     }
+def recommend(category: str, length: str = "Medium",
+              weights: dict | str = "balanced", top_n: int = 5) -> dict:
+    """Point d'entrée unique pour Streamlit. Retourne uniquement des types simples."""
+    ranked, excluded = rank_models(category, length, weights)
+    top = ranked.head(top_n)
+    return {
+        "category": category,
+        "length": length,
+        "benchmark_used": CATEGORY_BENCHMARK[category],
+        "ranking": [
+            {
+                "rank": i + 1,
+                "model": r["Model"],
+                "company": r["Company"],
+                "quality": round(float(r["quality_raw"]), 3),
+                "latency_s": round(float(r["latency_s"]), 1),
+                "energy_wh": round(float(r["energy_wh"]), 3),
+                "score": round(float(r["score"]), 3),
+                "on_pareto": bool(r["on_pareto"]),
+            }
+            for i, r in top.iterrows()
+        ],
+        "vs_baseline": compare_to_baseline(ranked),
+        "excluded": [
+            {"model": r["Model"], "reason": r["reason"]}
+            for _, r in excluded.iterrows()
+        ],
+        "data_source": "estimé (dataset master_environmental_dataset, dernier snapshot)",
+    }
 if __name__ == "__main__":
-    for preset in ["quality", "balanced", "eco"]:
-        ranked, _ = rank_models("code", "Medium", preset)
-        print(f"\n=== code / Medium / {preset} ===")
-        print(ranked[["Model", "quality_raw", "latency_s", "energy_wh",
-                      "score", "on_pareto"]].head(3).round(2).to_string())
-        print(compare_to_baseline(ranked))
-    print("\nModèles sur la frontière de Pareto (code / Medium) :",
-          int(ranked["on_pareto"].sum()), "sur", len(ranked))
+    import json
+    out = recommend("code", "Medium", "eco", top_n=3)
+    print(json.dumps(out, indent=2, ensure_ascii=False)[:1800])
+    print("... exclus :", len(out["excluded"]))
